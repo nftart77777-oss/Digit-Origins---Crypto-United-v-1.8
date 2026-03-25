@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Digit Origins - Crypto United</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0f2a 0%, #0b1525 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1400px;
+            background: rgba(18, 25, 45, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            background: #0c1126;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid #2a3a5a;
+        }
+
+        .logo-img {
+            height: 50px;
+            width: auto;
+            filter: drop-shadow(0 0 4px #00aaff);
+        }
+
+        .title {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px #00aaff;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding: 12px 30px;
+            background: #07101f;
+            border-bottom: 1px solid #1f2c3f;
+        }
+
+        .nav-btn {
+            background: #1f2a44;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #2e3b5e;
+            transform: scale(1.02);
+        }
+
+        .logout-btn {
+            background: #8b3c3c;
+        }
+
+        .panel {
+            padding: 30px;
+            transition: all 0.3s;
+        }
+
+        .hidden-panel {
+            display: none;
+        }
+
+        .card {
+            background: rgba(12, 20, 35, 0.8);
+            border-radius: 28px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #2c3e66;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            align-items: flex-start;
+        }
+
+        .image-area {
+            flex: 2;
+            min-width: 280px;
+        }
+
+        .controls-area {
+            flex: 1.5;
+            min-width: 260px;
+            background: #0f1629;
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        .upload-box {
+            background: #101a2c;
+            border: 2px dashed #3e5a8f;
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .upload-box:hover {
+            background: #16213b;
+            border-color: #5f8bd9;
+        }
+
+        .preview-img {
+            display: block;
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px black;
+            object-fit: contain;
+            background: transparent;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .recommendation-text {
+            color: #8a9bcc;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        button {
+            background: #2c3e6d;
+            border: none;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px 6px 8px 0;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        button.active-btn {
+            background: #1f8a4c;
+            box-shadow: 0 0 8px #2eff9e;
+            border: 1px solid #b5ffd4;
+        }
+
+        button.primary {
+            background: #0f5b9c;
+            font-size: 1rem;
+            padding: 12px 28px;
+        }
+
+        button.warning {
+            background: #aa2e2e;
+        }
+
+        .info-text {
+            color: #cbd5ff;
+            font-size: 0.85rem;
+            margin: 10px 0;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #101a2e;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            border-radius: 28px;
+            padding: 20px;
+            overflow-y: auto;
+            color: #eef;
+            border: 1px solid #4a6fa5;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .impressum-textarea {
+            width: 100%;
+            height: 200px;
+            background: #07101f;
+            color: white;
+            border: 1px solid #3c5a8c;
+            border-radius: 16px;
+            padding: 12px;
+            font-family: monospace;
+        }
+
+        .admin-only {
+            margin-top: 15px;
+            border-top: 1px solid #3f5582;
+            padding-top: 12px;
+        }
+
+        .verification-result {
+            background: #0a1122;
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        footer {
+            background: #03070f;
+            padding: 12px 30px;
+            font-size: 0.7rem;
+            color: #7e8cb0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 800px) {
+            .flex-row {
+                flex-direction: column;
+            }
+
+            .controls-area {
+                width: 100%;
+            }
+        }
+
+        .terms-scroll {
+            max-height: 60vh;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: inherit;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .admin-form {
+            margin-top: 20px;
+        }
+
+        .admin-form input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 20px;
+            border: none;
+            background: #1e2a3a;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="header">
+            <img class="logo-img" src="https://i.postimg.cc/wjp601TD/gzutfghlkmhgfvhn.png" alt="Logo"
+                onerror="this.src='https://placehold.co/60x60?text=DO'">
+            <div class="title">Digit Origins - Crypto United</div>
+        </div>
+        <div class="nav-buttons">
+            <button id="termsBtn" class="nav-btn">Terms of Use</button>
+            <button id="imprintBtn" class="nav-btn">Imprint</button>
+            <button id="logoutBtn" class="nav-btn logout-btn hidden">🚪 Logout</button>
+        </div>
+
+        <div id="startPanel" class="panel">
+            <div class="card" style="text-align: center;">
+                <img src="https://i.postimg.cc/wjp601TD/gzutfghlkmhgfvhn.png" style="width: 90px; margin-bottom: 15px;"
+                    alt="brand">
+                <h2 style="color:white;">Welcome to Digital Origin Integrity</h2>
+                <p style="color:#bbccff; margin: 20px;">By using the app you agree to the Terms of Use.</p>
+                <button id="startAppBtn" class="primary" style="padding: 14px 40px; font-size:1.2rem;">🚀 Start
+                    App</button>
+                <div style="margin-top: 20px;">
+                    <button id="showTermsFromStart" class="nav-btn">📜 Terms of Use</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="authPanel" class="panel hidden-panel">
+            <div class="card" style="max-width: 500px; margin: 0 auto;">
+                <h3 style="color:white;">🔐 Access Required</h3>
+                <input type="email" id="loginEmail" placeholder="Email"
+                    style="width:100%; margin:10px 0; padding:12px; border-radius: 28px; border:none;">
+                <input type="password" id="loginPassword" placeholder="Password"
+                    style="width:100%; margin:10px 0; padding:12px; border-radius: 28px; border:none;">
+                <button id="doLoginBtn">Sign In</button>
+                <button id="doRegisterBtn">Create Account</button>
+                <div id="authMessage" class="info-text" style="color:#ffaa88;"></div>
+            </div>
+        </div>
+
+        <div id="creatorPanel" class="panel hidden-panel">
+            <div class="flex-row">
+                <div class="image-area">
+                    <div class="upload-box" id="uploadTrigger">
+                        📸 Click to Drop Image (JPG/PNG/GIF)
+                        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/gif" style="display:none;">
+                    </div>
+                    <div id="recommendationText" class="recommendation-text">recommended 1000x1000 PNG</div>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <img id="livePreview" class="preview-img" alt="" style="display: none;">
+                    </div>
+                </div>
+                <div class="controls-area">
+                    <h4 style="color:#cceeff;">✍️ Signature Options</h4>
+                    <button id="watermarkBtn" class="active-btn" disabled style="opacity:0.8;">💧 Digital Watermark
+                        (Mandatory)</button>
+                    <button id="logoOverlayBtn">Visible Logo (OFF)</button>
+                    <div class="info-text">Watermark is mandatory (invisible cryptographic seal). Logo optional.</div>
+                    <hr style="margin:15px 0; border-color:#2a3f60;">
+                    <button id="createKeyBtn">🔑 Create Unlock Key (Code 2)</button>
+                    <div id="keyStatus" class="info-text">No key generated yet.</div>
+                    <button id="finalCreateBtn" class="primary" disabled>✨ CREATE & REGISTER (Code 1)</button>
+                    <div class="info-text" style="font-size:0.75rem;">*Final step: generates Code1, stores in
+                        Firebase+Supabase, creates DOA file + unlock key, downloads ZIP</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 20px;">
+                <h4 style="color:white;">🔍 Verification Section</h4>
+                <div class="flex-row" style="gap:15px;">
+                    <div style="flex:1"><button id="uploadDoaVerifyBtn">📄 Upload DOA File</button><input type="file"
+                            id="verifyDoaInput" accept=".doa" style="display:none;"></div>
+                    <div style="flex:1"><button id="uploadKeyVerifyBtn">🔑 Upload Key (code2 file)</button><input
+                            type="file" id="verifyKeyInput" accept=".key, .txt, text/plain" style="display:none;">
+                    </div>
+                    <div><button id="runVerificationBtn">✅ Verify Ownership</button></div>
+                </div>
+                <div id="verifyResult" class="verification-result">Waiting for verification...</div>
+                <div style="margin-top: 15px;">
+                    <button id="resetAppBtn" class="warning">🔄 Reset App (Clear all data)</button>
+                </div>
+            </div>
+        </div>
+        <footer>
+            <span>© Digit Origins — Crypto United</span>
+            <span>v1.8 — crypto proofs</span>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const mainFirebaseConfig = {
+            apiKey: "AIzaSyDhqlu-_mAWtfy-_1Jme0Tm21dULmYPE5M",
+            authDomain: "datasave-e38c0.firebaseapp.com",
+            projectId: "datasave-e38c0",
+            storageBucket: "datasave-e38c0.firebasestorage.app",
+            messagingSenderId: "410322398377",
+            appId: "1:410322398377:web:e457deff7e368801048db8"
+        };
+        const mainApp = initializeApp(mainFirebaseConfig);
+        const mainAuth = getAuth(mainApp);
+        const mainDb = getFirestore(mainApp);
+
+        const adminFirebaseConfig = {
+            apiKey: "AIzaSyBUUHhvjjJsqsneYe-aWHt-Ng5hW-Bw6WI",
+            authDomain: "admin-42fb9.firebaseapp.com",
+            projectId: "admin-42fb9",
+            storageBucket: "admin-42fb9.firebasestorage.app",
+            messagingSenderId: "639786108165",
+            appId: "1:639786108165:web:446f1707d9d368837fe36c"
+        };
+        const adminApp = initializeApp(adminFirebaseConfig, "admin");
+        const adminAuth = getAuth(adminApp);
+        const adminDb = getFirestore(adminApp);
+
+        const supabaseUrl = "https://qnfcyoqlbgblgyprfxmj.supabase.co";
+        const supabaseAnonKey = "sb_publishable_rBYsYzHQzgkXGwKuEDecHQ_TlpDvido";
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+        const startPanel = document.getElementById('startPanel');
+        const authPanel = document.getElementById('authPanel');
+        const creatorPanel = document.getElementById('creatorPanel');
+        const startAppBtn = document.getElementById('startAppBtn');
+        const showTermsFromStart = document.getElementById('showTermsFromStart');
+        const termsBtn = document.getElementById('termsBtn');
+        const imprintBtn = document.getElementById('imprintBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const doLoginBtn = document.getElementById('doLoginBtn');
+        const doRegisterBtn = document.getElementById('doRegisterBtn');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+        const authMessage = document.getElementById('authMessage');
+        const uploadTrigger = document.getElementById('uploadTrigger');
+        const fileInput = document.getElementById('fileInput');
+        const livePreview = document.getElementById('livePreview');
+        const logoOverlayBtn = document.getElementById('logoOverlayBtn');
+        const createKeyBtn = document.getElementById('createKeyBtn');
+        const finalCreateBtn = document.getElementById('finalCreateBtn');
+        const keyStatusSpan = document.getElementById('keyStatus');
+        const uploadDoaVerifyBtn = document.getElementById('uploadDoaVerifyBtn');
+        const verifyDoaInput = document.getElementById('verifyDoaInput');
+        const uploadKeyVerifyBtn = document.getElementById('uploadKeyVerifyBtn');
+        const verifyKeyInput = document.getElementById('verifyKeyInput');
+        const runVerificationBtn = document.getElementById('runVerificationBtn');
+        const verifyResult = document.getElementById('verifyResult');
+        const resetAppBtn = document.getElementById('resetAppBtn');
+        const recommendationText = document.getElementById('recommendationText');
+
+        let currentUser = null;
+        let currentImageFile = null;
+        let logoEnabled = false;
+        let generatedCode2 = null;
+        let code2Generated = false;
+        let finalCode1 = null;
+
+        function generateRandomCode(prefix = "") {
+            return prefix + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+        }
+
+        async function storeInFirebase(code1, code2, timestampIso) {
+            if (!currentUser) throw new Error("No user logged in");
+            await addDoc(collection(mainDb, "user_activity"), {
+                userId: currentUser.uid,
+                userEmail: currentUser.email,
+                timestamp: new Date(),
+                appGeneratedCode: code1,
+                unlockKey: code2,
+                signatureTimestamp: timestampIso
+            });
+        }
+
+        async function storeInSupabase(code1, code2, timestampIso) {
+            const { error } = await supabase
+                .from('user_originals')
+                .insert([{
+                    user_email: currentUser.email,
+                    code1: code1,
+                    code2: code2,
+                    timestamp: timestampIso,
+                    created_at: new Date().toISOString()
+                }]);
+            if (error) throw new Error("Supabase insert failed: " + error.message);
+        }
+
+        async function embedSecret(imageBlob, secret) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(imageBlob);
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const encoder = new TextEncoder();
+                    const bytes = encoder.encode(secret);
+                    for (let i = 0; i < bytes.length && i * 2 < imgData.data.length / 4; i++) {
+                        const pixelIndex = i * 4;
+                        imgData.data[pixelIndex] = (imgData.data[pixelIndex] & 0xFE) | ((bytes[i] >> 7) & 1);
+                        imgData.data[pixelIndex + 1] = (imgData.data[pixelIndex + 1] & 0xFE) | ((bytes[i] >> 6) & 1);
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                    canvas.toBlob(blob => {
+                        URL.revokeObjectURL(url);
+                        resolve(blob);
+                    }, "image/png");
+                };
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+
+        let stampLogoImage = null;
+        function loadStampLogo() {
+            return new Promise((resolve) => {
+                if (stampLogoImage) { resolve(stampLogoImage); return; }
+                const img = new Image();
+                img.crossOrigin = "Anonymous";
+                img.onload = () => {
+                    stampLogoImage = img;
+                    resolve(img);
+                };
+                img.onerror = () => resolve(null);
+                img.src = "https://i.postimg.cc/SRF10nTy/Untitled.png";
+            });
+        }
+
+        async function renderFinalImage(imageBlob, code1, dateTimeStr, includeLogo) {
+            const secret = `ORIGIN:${code1}|${dateTimeStr}`;
+            let blobWithSecret = await embedSecret(imageBlob, secret);
+            return new Promise(async (resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(blobWithSecret);
+                img.onload = async () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    const codeStr = `${dateTimeStr} | Code: ${code1}`;
+                    ctx.font = "bold 14px 'Courier New'";
+                    const textWidth = ctx.measureText(codeStr).width;
+                    let boxWidth = textWidth + 20;
+                    boxWidth = boxWidth * 0.8;
+                    ctx.fillStyle = "rgba(255,255,255,0.75)";
+                    ctx.fillRect(10, canvas.height - 50, boxWidth, 38);
+                    ctx.fillStyle = "#000000";
+                    ctx.font = "bold 12px monospace";
+                    ctx.fillText(codeStr, 15, canvas.height - 22);
+                    if (includeLogo) {
+                        const logoImg = await loadStampLogo();
+                        if (logoImg) {
+                            const logoWidth = 80;
+                            const logoHeight = (logoImg.height / logoImg.width) * logoWidth;
+                            const xPos = canvas.width - logoWidth - 15;
+                            const yPos = canvas.height - logoHeight - 10;
+                            ctx.drawImage(logoImg, xPos, yPos, logoWidth, logoHeight);
+                        } else {
+                            ctx.font = "italic 18px 'Segoe UI'";
+                            ctx.fillStyle = "rgba(100,200,255,0.6)";
+                            ctx.fillText("⚡ CRYPTO SEALED ⚡", canvas.width - 210, canvas.height - 20);
+                        }
+                    }
+                    canvas.toBlob(blob => {
+                        URL.revokeObjectURL(url);
+                        resolve(blob);
+                    }, "image/png");
+                };
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+
+        async function createDoaFile(signedImageBlob, code1, code2, timestamp, userEmail) {
+            const imageDataUrl = await new Promise(resolve => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.readAsDataURL(signedImageBlob);
+            });
+            const doaData = {
+                version: "1.0",
+                code1: code1,
+                code2: code2,
+                timestamp: timestamp,
+                userEmail: userEmail,
+                imageData: imageDataUrl
+            };
+            return new Blob([JSON.stringify(doaData, null, 2)], { type: "application/json" });
+        }
+
+        async function createZipPackage(doaBlob, signedImageBlob, code2, code1, dateStr, userEmail) {
+            const zip = new JSZip();
+            zip.file("asset.doa", doaBlob);
+            zip.file("unlock_key.key", code2);
+            zip.file("signed_image.png", signedImageBlob);
+            const certificate = `Code1: ${code1}\nTimestamp: ${dateStr}\nUser: ${userEmail}\nVerification requires key file that matches the DOA.`;
+            zip.file("certificate.txt", certificate);
+            return await zip.generateAsync({ type: "blob" });
+        }
+
+        function showPanel(panel) {
+            startPanel.classList.add('hidden-panel');
+            authPanel.classList.add('hidden-panel');
+            creatorPanel.classList.add('hidden-panel');
+            panel.classList.remove('hidden-panel');
+        }
+
+        const fullTermsText = `**Privacy Policy & Terms of Use**
+
+By accessing or using this application ("App"), you agree to the following terms regarding usage, data handling, and responsibilities.
+
+---
+
+### 1. Description of the App
+
+This App enables users to digitally sign original content by embedding a unique digital watermark that includes a timestamp (date and time).
+
+Optionally, users may include a visible logo within the signed content.
+
+To enhance integrity and verification, records of signatures are stored via two independent backend services (Firebase and Supabase). Each record is associated with a randomly generated key path, ensuring that entries can be uniquely identified and verified.
+
+---
+
+### 2. Information We Collect
+
+We may collect the following types of data:
+
+**a. User-Provided Data**
+
+* Content you submit (such as files, inputs, or metadata)
+
+**b. Automatically Collected Data**
+
+* Device information (device type, operating system, app version)
+* Usage data (interactions, session duration)
+* IP address and approximate location
+* Log and diagnostic data
+
+**c. Analytics Data**
+We use analytics tools (such as Google Analytics for Firebase), which may collect:
+
+* App interactions and usage events
+* Device identifiers
+* Performance and crash data
+
+---
+
+### 3. Use of Data
+
+We use collected data to:
+
+* Provide and maintain the App’s functionality
+* Enable digital signing and verification features
+* Improve performance and user experience
+* Ensure security and prevent abuse
+
+---
+
+### 4. Third-Party Services
+
+We rely on third-party providers, including:
+
+* Firebase (Google LLC) for infrastructure and analytics
+* Supabase for database and backend services
+* AI services (such as DeepSeek API), where applicable
+
+These providers may process data on servers located outside your country, including the United States.
+
+---
+
+### 5. Data Retention
+
+We retain data only as long as necessary to operate the App and fulfill its purpose.
+
+---
+
+### 6. Data Sharing
+
+We do not sell personal data. Data is only shared with service providers strictly necessary for operating the App.
+
+---
+
+### 7. User Responsibilities & Security
+
+You are responsible for maintaining the security of your files and credentials.
+
+* The key file generated by the App must be kept strictly confidential.
+* You should store both the key file and any related App data in a secure environment.
+* The signed image or output file may be shared, but sensitive verification data should not be exposed.
+* You agree to use the App only in secure and trusted environments.
+
+Failure to follow these practices may result in loss of access or inability to verify your data.
+
+---
+
+### 8. Acceptable Use
+
+You agree not to:
+
+* Use the App for unlawful or harmful purposes
+* Interfere with or disrupt the App’s functionality
+* Attempt unauthorized access to systems or data
+
+---
+
+### 9. AI-Generated Content
+
+This App may include AI-based functionality. Generated content may not always be accurate, complete, or reliable. Use of such content is at your own risk.
+
+---
+
+### 10. Commercial Use of Results
+
+You are allowed to use the outputs generated by the App, including for commercial purposes.
+
+You are solely responsible for ensuring that your use complies with applicable laws and does not infringe on third-party rights.
+
+---
+
+### 11. Intellectual Property
+
+All rights to the App, including its code, design, structure, and functionality, are protected by copyright and intellectual property laws.
+
+You may not copy, reproduce, modify, distribute, or create derivative works of the App without explicit permission.
+
+---
+
+### 12. Disclaimer of Liability
+
+While we implement reasonable safeguards and use multiple systems to enhance reliability, including redundant storage via independent services, we do not guarantee that the App will be error-free, secure, or continuously available.
+
+To the fullest extent permitted by law, we are not liable for:
+
+* Data loss or corruption
+* Technical failures or service interruptions
+* Loss of access to keys or verification data
+* Damages resulting from the use or inability to use the App
+* Any indirect, incidental, or consequential damages
+
+Use of the App is at your own risk.
+
+---
+
+### 13. Changes to These Terms
+
+We may update these terms at any time. Continued use of the App constitutes acceptance of the updated terms.`;
+
+        function showTermsModal() {
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal';
+            modalDiv.innerHTML = `<div class="modal-content"><span class="close-modal">&times;</span><div class="terms-scroll"><pre style="white-space:pre-wrap; font-family:inherit;">${fullTermsText.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;')}</pre></div></div>`;
+            document.body.appendChild(modalDiv);
+            modalDiv.querySelector('.close-modal').onclick = () => modalDiv.remove();
+        }
+
+        let adminUser = null;
+        async function loadAdminImprint() {
+            try {
+                const docRef = doc(adminDb, "admin_content", "imprint");
+                const snap = await getDoc(docRef);
+                if (snap.exists()) return snap.data().text;
+            } catch (e) { }
+            return "Imprint: Digit Origins - Crypto United\nAdmin contact: placeholder@example.com\nAll rights reserved.";
+        }
+        async function saveAdminImprint(text) {
+            if (!adminUser) throw new Error("Not logged in as admin");
+            await setDoc(doc(adminDb, "admin_content", "imprint"), { text: text });
+        }
+        async function showImprintModal() {
+            const currentText = await loadAdminImprint();
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal';
+            modalDiv.innerHTML = `
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h3>Imprint / Impressum</h3>
+                <div id="imprintDisplay">${escapeHtml(currentText)}</div>
+                <div id="adminControls"></div>
+            </div>`;
+            document.body.appendChild(modalDiv);
+            modalDiv.querySelector('.close-modal').onclick = () => modalDiv.remove();
+            const displayDiv = modalDiv.querySelector('#imprintDisplay');
+            const controlsDiv = modalDiv.querySelector('#adminControls');
+            function updateUI() {
+                if (adminUser) {
+                    controlsDiv.innerHTML = `
+                    <textarea id="imprintEdit" class="impressum-textarea">${escapeHtml(currentText)}</textarea>
+                    <div class="admin-only">
+                        <button id="saveImprintBtn">💾 Save Imprint</button>
+                        <button id="adminLogoutBtn">🚪 Admin Logout</button>
+                    </div>
+                    <div id="adminMsg" class="info-text"></div>
+                `;
+                    const textarea = controlsDiv.querySelector('#imprintEdit');
+                    const saveBtn = controlsDiv.querySelector('#saveImprintBtn');
+                    const logoutBtn = controlsDiv.querySelector('#adminLogoutBtn');
+                    const msgDiv = controlsDiv.querySelector('#adminMsg');
+                    saveBtn.onclick = async () => {
+                        try {
+                            await saveAdminImprint(textarea.value);
+                            msgDiv.innerText = "Imprint saved!";
+                            displayDiv.innerText = textarea.value;
+                        } catch (e) { msgDiv.innerText = "Save failed: " + e.message; }
+                    };
+                    logoutBtn.onclick = async () => {
+                        await adminAuth.signOut();
+                        adminUser = null;
+                        updateUI();
+                    };
+                } else {
+                    controlsDiv.innerHTML = `
+                    <div class="admin-form">
+                        <input type="email" id="adminEmail" placeholder="Admin Email">
+                        <input type="password" id="adminPassword" placeholder="Password">
+                        <button id="adminLoginBtn">Admin Login</button>
+                        <div id="adminMsg" class="info-text"></div>
+                    </div>
+                `;
+                    const emailInput = controlsDiv.querySelector('#adminEmail');
+                    const pwdInput = controlsDiv.querySelector('#adminPassword');
+                    const loginBtn = controlsDiv.querySelector('#adminLoginBtn');
+                    const msgDiv = controlsDiv.querySelector('#adminMsg');
+                    loginBtn.onclick = async () => {
+                        try {
+                            const cred = await signInWithEmailAndPassword(adminAuth, emailInput.value, pwdInput.value);
+                            adminUser = cred.user;
+                            updateUI();
+                        } catch (e) { msgDiv.innerText = "Login failed: " + e.message; }
+                    };
+                }
+            }
+            updateUI();
+        }
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+        }
+
+        function resetAppForNewImage() {
+            currentImageFile = null;
+            if (typeof currentDoaData !== 'undefined') currentDoaData = null;
+            if (typeof currentKeyText !== 'undefined') currentKeyText = null;
+            logoEnabled = false;
+            generatedCode2 = null;
+            code2Generated = false;
+            finalCode1 = null;
+            livePreview.src = "";
+            livePreview.style.display = "none";
+            fileInput.value = "";
+            verifyDoaInput.value = "";
+            verifyKeyInput.value = "";
+            verifyResult.innerHTML = "Waiting for verification...";
+            keyStatusSpan.innerText = "No key generated yet.";
+            finalCreateBtn.disabled = true;
+            logoOverlayBtn.classList.remove('active-btn');
+            logoOverlayBtn.textContent = "Visible Logo (OFF)";
+            recommendationText.style.display = "block";
+        }
+
+        startAppBtn.onclick = () => showPanel(authPanel);
+        showTermsFromStart.onclick = showTermsModal;
+        termsBtn.onclick = showTermsModal;
+        imprintBtn.onclick = showImprintModal;
+
+        doRegisterBtn.onclick = async () => {
+            const email = loginEmail.value;
+            const pwd = loginPassword.value;
+            try {
+                const cred = await createUserWithEmailAndPassword(mainAuth, email, pwd);
+                currentUser = cred.user;
+                authMessage.innerText = "Registered & logged in!";
+                showPanel(creatorPanel);
+            } catch (e) { authMessage.innerText = "Error: " + e.message; }
+        };
+        doLoginBtn.onclick = async () => {
+            const email = loginEmail.value;
+            const pwd = loginPassword.value;
+            try {
+                const cred = await signInWithEmailAndPassword(mainAuth, email, pwd);
+                currentUser = cred.user;
+                showPanel(creatorPanel);
+            } catch (e) { authMessage.innerText = "Login fail: " + e.message; }
+        };
+
+        logoutBtn.onclick = async () => {
+            try {
+                await signOut(mainAuth);
+                currentUser = null;
+                resetAppForNewImage();
+                showPanel(startPanel);
+            } catch (e) { alert("Logout failed: " + e.message); }
+        };
+
+        uploadTrigger.onclick = () => fileInput.click();
+
+        fileInput.onchange = (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                resetAppForNewImage();
+                currentImageFile = file;
+                const url = URL.createObjectURL(file);
+                livePreview.src = url;
+                livePreview.style.display = "block";
+                recommendationText.style.display = "none";
+                livePreview.onload = () => URL.revokeObjectURL(url);
+            }
+        };
+
+        const watermarkBtn = document.getElementById('watermarkBtn');
+        watermarkBtn.onclick = () => alert("Digital Watermark is already activated by default.");
+
+        logoOverlayBtn.onclick = () => {
+            logoEnabled = !logoEnabled;
+            logoOverlayBtn.textContent = logoEnabled ? "Visible Logo (ON)" : "Visible Logo (OFF)";
+            if (logoEnabled) logoOverlayBtn.classList.add('active-btn');
+            else logoOverlayBtn.classList.remove('active-btn');
+        };
+
+        createKeyBtn.onclick = () => {
+            if (!currentImageFile) { alert("Not possible – please upload an image first."); return; }
+            generatedCode2 = generateRandomCode("KEY2_");
+            code2Generated = true;
+            keyStatusSpan.innerText = `✅ Unlock Key (Code2) created: ${generatedCode2.substring(0, 20)}...`;
+            finalCreateBtn.disabled = false;
+        };
+
+        finalCreateBtn.onclick = async () => {
+            if (!currentImageFile || !code2Generated) {
+                alert("Please upload an image and create an unlock key first.");
+                return;
+            }
+            finalCode1 = generateRandomCode("ORIG_").toUpperCase() + "-" + Math.floor(Date.now() / 1000).toString(16);
+            const nowISO = new Date().toISOString();
+            try {
+                await storeInFirebase(finalCode1, generatedCode2, nowISO);
+                await storeInSupabase(finalCode1, generatedCode2, nowISO);
+                const signedBlob = await renderFinalImage(currentImageFile, finalCode1, nowISO, logoEnabled);
+                const doaBlob = await createDoaFile(signedBlob, finalCode1, generatedCode2, nowISO, currentUser.email);
+                const zipBlob = await createZipPackage(doaBlob, signedBlob, generatedCode2, finalCode1, nowISO, currentUser.email);
+                saveAs(zipBlob, `origin_${finalCode1}.zip`);
+
+                // Updated alert text according to requirements
+                alert(`✅ Creation Complete!\n\n` +
+                    `Code1: ${finalCode1}\n` +
+                    `Unlock Key (Code2): ${generatedCode2}\n\n` +
+                    `🔒 IMPORTANT SECURITY NOTES:\n` +
+                    `• Store the ENTIRE downloaded folder securely. Better safe than sorry – keep all files together.\n` +
+                    `• Your original document (before using the app) can now be shared freely, as an original has been registered (though without 100% guarantee).\n` +
+                    `• The .doa file contains the stamped image, but only in combination with the .key file can you prove that you are the legitimate owner of the stamped image.\n\n` +
+                    `📦 The ZIP contains: asset.doa, unlock_key.key, signed_image.png, certificate.txt`);
+
+                resetAppForNewImage();
+            } catch (err) {
+                alert("Error during creation: " + err.message);
+            }
+        };
+
+        let currentDoaData = null;
+        let currentKeyText = null;
+        uploadDoaVerifyBtn.onclick = () => verifyDoaInput.click();
+        verifyDoaInput.onchange = (e) => {
+            if (e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (!data.code1 || !data.code2 || !data.imageData) throw new Error("Invalid DOA file");
+                        currentDoaData = data;
+                        livePreview.src = data.imageData;
+                        livePreview.style.display = "block";
+                        recommendationText.style.display = "none";
+                        verifyResult.innerHTML = `<strong>DOA file loaded.</strong><br>Code1: ${data.code1}<br>User: ${data.userEmail || "?"}<br>Timestamp: ${data.timestamp}<br><br>Now upload the key file.`;
+                    } catch (err) {
+                        verifyResult.innerHTML = "❌ Invalid DOA file: " + err.message;
+                        currentDoaData = null;
+                    }
+                };
+                reader.readAsText(e.target.files[0]);
+            }
+        };
+        uploadKeyVerifyBtn.onclick = () => verifyKeyInput.click();
+        verifyKeyInput.onchange = (e) => {
+            if (e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    currentKeyText = ev.target.result.trim();
+                    verifyResult.innerHTML = currentDoaData ? "DOA file loaded, key loaded. Press Verify." : "Key loaded. Please load DOA file first.";
+                };
+                reader.readAsText(e.target.files[0]);
+            }
+        };
+        runVerificationBtn.onclick = async () => {
+            if (!currentDoaData || !currentKeyText) {
+                verifyResult.innerHTML = "❌ Please load both DOA file and key file.";
+                return;
+            }
+            if (currentDoaData.code2 === currentKeyText) {
+                verifyResult.innerHTML = `✅ VERIFIED: The key matches the DOA file. You are the legitimate owner.<br>Asset Code1: ${currentDoaData.code1}`;
+            } else {
+                verifyResult.innerHTML = "⚠️ Key does NOT match the DOA file. Ownership not proven.";
+            }
+        };
+
+        resetAppBtn.onclick = () => {
+            resetAppForNewImage();
+            alert("App has been reset. You can start a new project.");
+        };
+
+        onAuthStateChanged(mainAuth, (user) => {
+            if (user && !currentUser) {
+                currentUser = user;
+                if (!creatorPanel.classList.contains('hidden-panel')) return;
+                showPanel(creatorPanel);
+                logoutBtn.classList.remove('hidden');
+            } else if (!user) {
+                currentUser = null;
+                logoutBtn.classList.add('hidden');
+                showPanel(startPanel);
+            }
+        });
+        logoutBtn.classList.add('hidden');
+    </script>
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
